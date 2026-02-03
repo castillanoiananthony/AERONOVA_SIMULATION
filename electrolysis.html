@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CO₂ Electrolysis – Particle-Level Simulation</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0a0f16;
+    color: #e0e0e0;
+}
+
+h1 {
+    text-align: center;
+    color: #4fc3f7;
+}
+
+#layout {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    height: calc(100vh - 60px);
+}
+
+#cell {
+    position: relative;
+    background: linear-gradient(#0d1b2a, #02040a);
+    border-right: 2px solid #263238;
+}
+
+/* Electrodes */
+.electrode {
+    position: absolute;
+    top: 20%;
+    width: 40px;
+    height: 60%;
+    background: #37474f;
+    text-align: center;
+    font-size: 12px;
+    color: #fff;
+}
+
+#cathode {
+    left: 60px;
+    border-left: 4px solid #81c784;
+}
+
+#anode {
+    right: 60px;
+    border-right: 4px solid #ef5350;
+}
+
+.label {
+    position: absolute;
+    top: 10px;
+    width: 100%;
+    text-align: center;
+}
+
+.particle {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.co2 { background: #90caf9; color: #000; }
+.o { background: #81c784; color: #000; }
+.c { background: #424242; color: #fff; }
+.e { background: #fff176; color: #000; }
+
+#info {
+    padding: 20px;
+    background: #111827;
+}
+
+.metric {
+    margin-bottom: 14px;
+}
+
+.metric span {
+    float: right;
+    font-weight: bold;
+    color: #4fc3f7;
+}
+
+.step {
+    margin-top: 20px;
+    padding: 10px;
+    background: #0d1b2a;
+    border-left: 4px solid #4fc3f7;
+}
+</style>
+</head>
+
+<body>
+
+<h1>CO₂ Electrolysis – Step-by-Step Particle Simulation</h1>
+
+<div id="layout">
+
+    <div id="cell">
+        <div id="cathode" class="electrode">
+            <div class="label">CATHODE<br>(−)</div>
+        </div>
+        <div id="anode" class="electrode">
+            <div class="label">ANODE<br>(+)</div>
+        </div>
+    </div>
+
+    <div id="info">
+        <h2>Electrochemical Parameters</h2>
+
+        <div class="metric">Consumed Power (W) <span id="power">14.5</span></div>
+        <div class="metric">CO₂ Conversion (g/s) <span id="conversion">1.14</span></div>
+        <div class="metric">Cell Temperature (°C) <span id="temp">875</span></div>
+
+        <div class="step" id="stepText">
+            System idle. Awaiting energy input.
+        </div>
+    </div>
+
+</div>
+
+<script>
+const cell = document.getElementById("cell");
+const stepText = document.getElementById("stepText");
+
+let tempSplit = 875; 
+let activeParticles = []; 
+
+function spawnCO2() {
+    if (activeParticles.length > 10) return;
+
+    const co2 = document.createElement("div");
+    co2.className = "particle co2";
+    co2.innerText = "CO₂";
+    co2.style.left = "45%";
+    co2.style.top = "50%";
+    cell.appendChild(co2);
+
+    activeParticles.push(co2); 
+
+    stepText.innerText = "CO₂ molecule enters the electrolysis cell.";
+
+    setTimeout(() => electronFlow(co2), 1500);
+}
+
+function electronFlow(co2) {
+    stepText.innerText = "External power supply forces electrons toward the cathode.";
+
+    const electron = document.createElement("div");
+    electron.className = "particle e";
+    electron.innerText = "e⁻";
+    electron.style.left = "80%";
+    electron.style.top = "30%";
+    cell.appendChild(electron);
+
+    let x = 80;
+    const move = setInterval(() => {
+        x -= 2;
+        electron.style.left = x + "%";
+        if (x < 20) {
+            clearInterval(move);
+            if (cell.contains(electron)) cell.removeChild(electron);
+            splitCO2(co2);
+        }
+    }, 50);
+}
+
+function moveParticleDown(p, callback) {
+    let y = parseFloat(p.style.top);
+    const move = setInterval(() => {
+        y += 2;
+        p.style.top = y + "%";
+        if (y > 85) {
+            clearInterval(move);
+            if (cell.contains(p)) cell.removeChild(p);
+            activeParticles = activeParticles.filter(a => a !== p);
+            if (callback) callback();
+        }
+    }, 50);
+}
+
+function splitCO2(co2) {
+    stepText.innerText = "High-energy electrons weaken C=O bonds. CO₂ is reduced at the cathode.";
+
+    if (cell.contains(co2)) cell.removeChild(co2);
+    activeParticles = activeParticles.filter(a => a !== co2);
+
+    const carbon = document.createElement("div");
+    carbon.className = "particle c";
+    carbon.innerText = "CO";
+    carbon.style.left = "30%";
+    carbon.style.top = "50%";
+    cell.appendChild(carbon);
+    activeParticles.push(carbon);
+    setTimeout(() => moveParticleDown(carbon), 500);
+
+    const oxygen = document.createElement("div");
+    oxygen.className = "particle o";
+    oxygen.innerText = "O";
+    oxygen.style.left = "55%";
+    oxygen.style.top = "50%";
+    cell.appendChild(oxygen);
+    activeParticles.push(oxygen);
+    moveOxygen(oxygen);
+}
+
+function moveOxygen(o) {
+    stepText.innerText =
+        "Oxygen ion migrate toward the anode and then Carbon is sent to the combustor.";
+
+    let x = parseFloat(o.style.left);
+    const move = setInterval(() => {
+        x += 2;
+        o.style.left = x + "%";
+        if (x > 85) {
+            clearInterval(move);
+            if (cell.contains(o)) cell.removeChild(o);
+            activeParticles = activeParticles.filter(a => a !== o);
+        }
+    }, 50);
+}
+
+setInterval(() => {
+    let fluctuation = (Math.random() - 0.5) * 50;
+    const meanTemp = 875;
+    const maxTemp = 1000;
+    let speed = 0.15;
+
+    tempSplit += (meanTemp - tempSplit) * speed + fluctuation * 0.05;
+    if (tempSplit > maxTemp) tempSplit = maxTemp - Math.random() * 10;
+    if (tempSplit < 600) tempSplit = 600 + Math.random() * 10;
+    if (Math.random() < 0.01) tempSplit = maxTemp;
+    if (Math.random() < 0.01) tempSplit = 600;
+
+    document.getElementById("temp").innerText = tempSplit.toFixed(1);
+}, 500);
+
+setInterval(() => {
+    spawnCO2();
+}, 5000);
+</script>
+
+</body>
+</html>

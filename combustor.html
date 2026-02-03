@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Carbon Combustor – Heat to Electricity</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f14;
+    color: #eaeaea;
+}
+
+#container {
+    display: grid;
+    grid-template-columns: 3fr 1.5fr;
+    height: 100vh;
+}
+
+#simulation {
+    position: relative;
+    background: radial-gradient(circle at center, #101820, #05070a);
+    overflow: hidden;
+}
+
+.chamber {
+    position: absolute;
+    border: 2px solid #4fc3f7;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    color: #4fc3f7;
+    font-size: 14px;
+}
+
+#combustion {
+    width: 300px;
+    height: 200px;
+    top: 35%;
+    left: 10%;
+    border-color: #ff7043;
+    color: #ff7043;
+}
+
+#generator {
+    width: 300px;
+    height: 200px;
+    top: 35%;
+    left: 65%;
+}
+
+.carbon {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff7043;
+    top: 50%;
+    left: -20px;
+}
+
+.heat {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid #dbb81d;
+    opacity: 0.8;
+    animation: heatSpread 1.5s ease-out forwards;
+}
+
+@keyframes heatSpread {
+    from {
+        transform: scale(0.2);
+        opacity: 0.8;
+    }
+    to {
+        transform: scale(6);
+        opacity: 0;
+    }
+}
+
+#turbine {
+    width: 80px;
+    height: 80px;
+    border: 3px solid #4fc3f7;
+    border-radius: 50%;
+    position: absolute;
+    top: 42%;
+    left: 48%;
+}
+
+#blade {
+    width: 4px;
+    height: 40px;
+    background: #4fc3f7;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform-origin: bottom center;
+}
+
+#bulb {
+    width: 50px;
+    height: 70px;
+    border-radius: 50% 50% 45% 45%;
+    border: 2px solid #4fc3f7;
+    position: absolute;
+    bottom: 15%;
+    left: 75%;
+    background: #05070a;
+    transition: 0.5s;
+}
+
+#bulb.on {
+    background: #4fc3f7;
+    box-shadow: 0 0 25px #4fc3f7;
+}
+
+#panel {
+    padding: 20px;
+    border-left: 2px solid #4fc3f7;
+}
+
+#bridge {
+    position: absolute;
+    width: 355px;
+    height: 50px;
+    top: 43.5%;
+    left: 36%;
+    border: 2px dashed #e7e7e7;
+    color: #d1d1d1;
+    text-align: center;
+    line-height: 200px;
+    font-weight: bold;
+}
+
+#turbcontainer {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    top: 41%;
+    left: 47.3%;
+    border: 2px dashed #e7e7e7;
+    color: #d1d1d1;
+    text-align: center;
+    line-height: 200px;
+    font-weight: bold;
+    border-radius: 50%;
+}
+
+#wire{
+    position: absolute;
+    width: 10px;
+    height: 187px;
+    top: 59%;
+    left: 76.8%;
+    border-radius: 0x;
+    overflow: hidden;
+    border-top: 0PX;
+
+    background: linear-gradient(
+        90deg,
+        #333 0%,
+        #4fc3f7 40%,
+        #ffffff 50%,
+        #4fc3f7 60%,
+        #333 100%
+    );
+
+    background-size: 300% 100%;
+    animation: energyFlow 1.2s linear infinite;
+
+    box-shadow:
+        0 0 6px rgba(79, 195, 247, 0.6),
+        inset 0 0 4px rgba(255, 255, 255, 0.4);
+}
+
+
+button {
+    background: #101820;
+    border: 1px solid #4fc3f7;
+    color: #eaeaea;
+    padding: 10px;
+    width: 100%;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4fc3f7;
+    color: #05070a;
+}
+
+.value {
+    color: #4fc3f7;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container">
+
+<div id="simulation">
+
+    <div id="combustion" class="chamber">
+        <h3>Carbon Combustion Chamber</h3>
+    </div>
+
+    <div id="generator" class="chamber">
+        <h3>Generator</h3>
+    </div>
+
+    <div id="turbine">
+        <div id="blade"></div>
+        
+    </div>
+
+    <div id="bridge"></div>
+    <div id="turbcontainer"></div>
+
+    <div id="wire"></div>
+
+    <div id="bulb"></div>
+
+</div>
+
+<div id="panel">
+    <h2>System Parameters</h2>
+
+    <p>Carbon Flow: <span class="value">1.44 g/s</span></p>
+    <p>Heat Loss: <span class="value" id="energy">0 kJ/s</span></p>
+    <p>Electrical Power: <span class="value" id="power">0 W</span></p>
+</div>
+
+</div>
+
+<script>
+const carbonFlow_gps = 0.311;      
+const molarMassC = 12;             
+const deltaH = 393.5;              
+const electricalEfficiency = 0.80;
+
+const molPerSec = carbonFlow_gps / molarMassC; 
+const totalThermal_kW = molPerSec * deltaH;    
+const electric_kW = totalThermal_kW * electricalEfficiency; 
+const wasteHeat_kW = totalThermal_kW * (1 - electricalEfficiency); 
+
+let angle = 0;
+
+setInterval(() => {
+    injectCarbon();
+}, 1000);
+
+
+function injectCarbon() {
+    const carbon = document.createElement("div");
+    carbon.className = "carbon";
+    document.getElementById("simulation").appendChild(carbon);
+
+    let x = -20;
+
+    const move = setInterval(() => {
+        x += 5;
+        carbon.style.left = x + "px";
+
+        if (x > 220) {
+            clearInterval(move);
+            carbon.remove();
+
+            releaseHeat(); 
+        }
+    }, 30);
+
+    
+}
+
+function releaseHeat() {
+    const heat = document.createElement("div");
+    heat.className = "heat";
+    heat.style.left = "260px";
+    heat.style.top = "45%";
+
+    document.getElementById("simulation").appendChild(heat);
+    setTimeout(() => heat.remove(), 1500);
+    spinTurbine();
+    updatePanel();
+    document.getElementById("bulb").classList.add("on");
+}
+
+
+function spinTurbine() {
+    const blade = document.getElementById("blade");
+    let spins = 0;
+    const spinSteps = 300; 
+    const stepAngle = 45;
+
+    const spin = setInterval(() => {
+        angle += stepAngle;
+        blade.style.transform = `rotate(${angle}deg)`;
+        spins++;
+        if (spins >= spinSteps) clearInterval(spin);
+    }, 20); 
+}
+
+
+function updatePanel() {
+    const energyEl = document.getElementById("energy");
+    const powerEl = document.getElementById("power");
+
+    let currentEnergy = parseFloat(energyEl.dataset.current || 0);
+    let currentPower = parseFloat(powerEl.dataset.current || 0);
+
+    const targetEnergy = wasteHeat_kW; 
+    const targetPower = electric_kW;   
+
+    const step = 0.9;
+    const energystep = 0.5;
+
+
+    const counter = setInterval(() => {
+        if (currentEnergy < targetEnergy) {
+            currentEnergy += energystep;
+            if (currentEnergy > targetEnergy) currentEnergy = targetEnergy;
+            energyEl.textContent = currentEnergy.toFixed(2) + " kJ/s";
+            energyEl.dataset.current = currentEnergy;
+        }
+
+        if (currentPower < targetPower) {
+            currentPower += step;
+            if (currentPower > targetPower) currentPower = targetPower;
+            powerEl.textContent = currentPower.toFixed(2) + " W";
+            powerEl.dataset.current = currentPower;
+        }
+
+        if (currentEnergy >= targetEnergy && currentPower >= targetPower) {
+            clearInterval(counter);
+        }
+    }, 100); 
+}
+
+</script>
+
+</body>
+</html>

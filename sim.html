@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CO₂ Reaction Pathway Simulation</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f14;
+    color: #eaeaea;
+}
+
+#container {
+    display: grid;
+    grid-template-columns: 3fr 1.5fr;
+    height: 100vh;
+}
+
+@media (max-width: 900px) {
+    #container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+#simulation {
+    position: relative;
+    background: radial-gradient(circle at center, #101820, #05070a);
+    overflow: hidden;
+    min-height: 520px;
+}
+
+#sim-scale {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: top left;
+}
+
+@media (max-width: 900px) {
+    #sim-scale {
+        transform: scale(0.55);
+        width: 160%;
+        height: 160%;
+    }
+}
+
+.chamber {
+    position: absolute;
+    border: 2px solid #4fc3f7;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+}
+
+#splitter {
+    width: 300px;
+    height: 200px;
+    top: 35%;
+    left: 10%;
+}
+
+#combustion {
+    width: 300px;
+    height: 200px;
+    top: 35%;
+    left: 55%;
+    border-color: #ff7043;
+}
+
+.molecule {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.co2 { background: #90caf9; color: #000; }
+.o { background: #81c784; color: #000; }
+.co { background: #ffd54f; color: #000; }
+.ch2o { background: #ffab91; color: #000; }
+
+#bridge {
+    position: absolute;
+    width: 232px;
+    height: 50px;
+    top: 43.5%;
+    left: 36%;
+    border: 2px dashed #e7e7e7;
+}
+
+#bulb {
+    position: absolute;
+    right: 60px;
+    top: 120px;
+    width: 80px;
+    height: 120px;
+    border-radius: 40px;
+    background: #333;
+    border: 3px solid #999;
+}
+
+#bulb.on {
+    background: #fff176;
+    box-shadow: 0 0 60px 25px #fff176;
+}
+
+#wire-part-one{
+    position: absolute;
+    width: 125px;
+    height: 10px;
+    top: 45.3%;
+    left: 81.2%;
+    border-radius: 0x;
+    overflow: hidden;
+    border-top: 0PX;
+
+    background: linear-gradient(
+        90deg,
+        #333 0%,
+        #4fc3f7 40%,
+        #ffffff 50%,
+        #4fc3f7 60%,
+        #333 100%
+    );
+
+    background-size: 300% 100%;
+    animation: energyFlow 1.2s linear infinite;
+
+    box-shadow:
+        0 0 6px rgba(79, 195, 247, 0.6),
+        inset 0 0 4px rgba(255, 255, 255, 0.4);
+}
+
+#wire-part-two{
+    position: absolute;
+    width: 10px;
+    height: 187px;
+    top: 26.3%;
+    left: 91.2%;
+    border-radius: 0x;
+    overflow: hidden;
+    border-top: 0PX;
+
+    background: linear-gradient(
+        90deg,
+        #333 0%,
+        #4fc3f7 40%,
+        #ffffff 50%,
+        #4fc3f7 60%,
+        #333 100%
+    );
+
+    background-size: 300% 100%;
+    animation: energyFlow 1.2s linear infinite;
+
+    box-shadow:
+        0 0 6px rgba(79, 195, 247, 0.6),
+        inset 0 0 4px rgba(255, 255, 255, 0.4);
+}
+
+
+#dashboard {
+    background: #111823;
+    padding: 20px;
+}
+
+@media (max-width: 900px) {
+
+    #splitter {
+        width: 220px;
+        height: 240px;
+        top: 32%;
+        left: 8%;
+    }
+
+    #combustion {
+        width: 220px;
+        height: 240px;
+        top: 32%;
+        left: 70%;
+    }
+
+    #bridge {
+        width: 225px;
+        left: 40%;
+    }
+
+    #bulb {
+        width: 70px;
+        height: 105px;
+        right: 40px;
+        top: 90px;
+    }
+    #wire-part-one{
+        left: 1000000000%;
+    }
+    #wire-part-two{
+        left: 89%;
+        top: 24%;
+        height: 65px;
+    }
+}
+
+
+.metric {
+    margin-bottom: 12px;
+}
+
+.metric span {
+    float: right;
+    color: #4fc3f7;
+}
+
+@keyframes energyFlow {
+    0% {
+        background-position: 300% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+    <div id="container">
+
+    <div id="simulation">
+        <div id="sim-scale">
+
+            <div id="splitter" class="chamber">
+                <a href="./electrolysis.html">ELECTROLYSIS CHAMBER</a>
+            </div>
+            <div id="combustion" class="chamber">
+                <a href="./combustor.html">COMBUSTION CHAMBER   </a>
+            </div>
+
+            <div id="bridge"></div>
+            <div id="bulb"></div>
+
+            <div id="wire-part-one"></div>
+            <div id="wire-part-two"></div>
+
+        </div>
+    </div>
+
+    <div id="dashboard">
+    <h2>System Metrics</h2>
+    <div class="metric">Power <span id="watts">0</span></div>
+    <div class="metric">Electrolysis Chamer Temperature <span id="tempSplit">30</span></div>
+    <div class="metric">Combustion Chamber Temperature <span id="tempComb">30</span></div>
+    <div class="metric">Splitter Pressure (kPa) <span id="pressure">101</span></div>
+    <div class="metric">Carbon Feed Rate (g/s) <span id="carbonRate">0</span></div>
+    <div class="metric">System Efficiency (%) <span id="efficiency">0</span></div>
+    <div class="metric">Time Elapsed (s) <span id="timeElapsed">0</span></div>
+    <div class="metric">CO₂ Processed (m³) <span id="co2Volume">0</span></div>
+
+</div>
+
+</div>
+
+<script>
+let isPhone = window.matchMedia("(max-width: 900px)").matches;
+
+let SPLIT_X = isPhone ? 180 : 270;
+let CO_TO_CH2O_X = isPhone ? 350 : 520;
+let END_X = isPhone ? 600 : 820;
+
+window.addEventListener("resize", () => {
+    isPhone = window.matchMedia("(max-width: 900px)").matches;
+    SPLIT_X = isPhone ? 100 : 270;
+    CO_TO_CH2O_X = isPhone ? 220 : 520;
+    END_X = isPhone ? 360 : 820;
+});
+
+const sim = document.getElementById("sim-scale");
+const bulb = document.getElementById("bulb");
+
+let tempSplit = 30;
+let tempComb = 30;
+let watts = 0;
+let bulbOffTimer = null;
+
+let pressure = 0;
+let carbonRate = 1.14;      
+let efficiency = -248 / 562 * 100;
+let timeElapsed = 0;
+let co2Volume = 0;
+const V_PER_CO2 = 1.883;
+const ambientTemp = 30;
+
+let pageActive = true;
+
+function spawnCO2() {
+    const co2 = document.createElement("div");
+    co2.className = "molecule co2";
+    co2.innerText = "CO₂";
+    co2.style.left = "0px";
+    co2.style.top = "45%";
+    sim.appendChild(co2);
+
+    let x = 0;
+    const move = setInterval(() => {
+        x += isPhone ? 1.4 : 2.4;
+        co2.style.left = x + "px";
+
+        if (x > SPLIT_X) {
+            clearInterval(move);
+            sim.removeChild(co2);
+            splitCO2();
+        }
+    }, 20);
+}
+
+function splitCO2() {
+
+    const o = document.createElement("div");
+    o.className = "molecule o";
+    o.innerText = "O";
+    o.style.left = SPLIT_X + "px";
+    o.style.top = "50%";
+
+    const co = document.createElement("div");
+    co.className = "molecule co";
+    co.innerText = "CO";
+    co.style.left = SPLIT_X + "px";
+    co.style.top = "45%";
+
+    sim.appendChild(o);
+    sim.appendChild(co);
+
+    let oy = 50;
+    const oMove = setInterval(() => {
+        oy += 0.6;
+        o.style.top = oy + "%";
+        if (oy < -10) {
+            clearInterval(oMove);
+            sim.removeChild(o);
+        }
+    }, 20);
+
+    moveCO(co);
+}
+
+function moveCO(co) {
+    let x = SPLIT_X;
+
+    const move = setInterval(() => {
+        x += isPhone ? 2 : 3;
+        co.style.left = x + "px";
+
+        if (x > CO_TO_CH2O_X) {
+            clearInterval(move);
+            sim.removeChild(co);
+            formCH2O(x);
+        }
+    }, 20);
+}
+
+function formCH2O(startX) {
+    const ch2o = document.createElement("div");
+    ch2o.className = "molecule ch2o";
+    ch2o.innerText = "CH₂O";
+    ch2o.style.left = startX + "px";
+    ch2o.style.top = "45%";
+    sim.appendChild(ch2o);
+
+    let x = startX;
+    const move = setInterval(() => {
+        x += isPhone ? 1.5 : 2.5;
+        ch2o.style.left = x + "px";
+
+        if (x > END_X) {
+            clearInterval(move);
+            sim.removeChild(ch2o);
+
+            bulb.classList.add("on");
+            if (bulbOffTimer) {
+                clearTimeout(bulbOffTimer);
+            }
+            bulbOffTimer = setTimeout(() => {
+                bulb.classList.remove("on");
+            }, 1200); 
+
+            let fluctuation = (Math.random() - 0.5) * 50;
+
+            const minComb = 1500;
+            const maxComb = 1900;
+            tempComb += (Math.random() - 0.5) * 30;
+            if (tempComb > maxComb) tempComb = maxComb - Math.random() * 10;
+            if (tempComb < minComb) tempComb = minComb + Math.random() * 10;
+
+            document.getElementById("tempComb").innerText = tempComb.toFixed(0);
+
+            const maxWatts = 8.6;
+
+            setInterval(() => {
+                if (watts < maxWatts) {
+                    watts += (maxWatts - watts) * 0.2; 
+                } else {
+
+                    watts += (Math.random() - 0.5) * 0.1; 
+                    if (watts > maxWatts) watts = maxWatts - Math.random() * 0.05;
+                    if (watts < 0) watts = 0;
+                }
+
+                document.getElementById("watts").innerText = watts.toFixed(1);
+            }, 50);
+        }
+    }, 20);
+}
+
+setInterval(() => {
+    let fluctuation = (Math.random() - 0.5) * 50;
+
+    const meanTemp = 875;
+    const maxTemp = 1000; 
+
+    let speed = 0.15;
+    tempSplit += (meanTemp - tempSplit) * speed + fluctuation * 0.05;
+    if (tempSplit > maxTemp) tempSplit = maxTemp - Math.random() * 10;
+    if (tempSplit < 600) tempSplit = 600 + Math.random() * 10;
+    if (Math.random() < 0.01) tempSplit = maxTemp; 
+    if (Math.random() < 0.01) tempSplit = 600; 
+
+    let maxPres = 101; 
+
+    setInterval(() => {
+        if (pressure < maxPres) {
+            pressure += (maxPres - pressure) * 0.5;
+            if (pressure > maxPres) pressure = maxPres; 
+        } else {
+            pressure += (Math.random() - 0.5) * 0.5;
+            if (pressure > maxPres) pressure = maxPres;
+            if (pressure < 0) pressure = 0;
+        }
+
+        document.getElementById("pressure").innerText = pressure.toFixed(1);
+    }, 50);
+
+
+    document.getElementById("tempSplit").innerText = tempSplit.toFixed(0);
+}, 500);
+
+
+
+setInterval(() => {
+    timeElapsed += 1;
+    document.getElementById("timeElapsed").innerText = timeElapsed.toFixed(1);
+
+    co2Volume += V_PER_CO2;
+    document.getElementById("co2Volume").innerText = co2Volume.toFixed(3);
+
+    document.getElementById("carbonRate").innerText = carbonRate.toFixed(3);
+    document.getElementById("efficiency").innerText = efficiency.toFixed(1);
+
+}, 1000);
+
+document.addEventListener("visibilitychange", () => {
+    pageActive = !document.hidden;
+});
+
+setInterval(() => {
+    if (pageActive) {
+        spawnCO2();
+    }
+}, isPhone ? 1300 : 900);
+
+</script>
+
+</body>
+</html>
